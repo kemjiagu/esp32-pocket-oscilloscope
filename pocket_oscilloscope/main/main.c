@@ -9,6 +9,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "soc/soc_caps.h"
+#include "oscilloscope.h"
 
 void app_main(void)
 {
@@ -68,6 +69,13 @@ void app_main(void)
 			printf("Raw Adc: %lu \n\r", adc_parsed_data[0].raw_data);
 			vTaskDelay(pdMS_TO_TICKS(500)); //temporary for debugging
 			}
+			if(adc_parsed_data[0].valid)
+			{
+			float input_voltage = adc_to_voltage(adc_parsed_data[0].raw_data, 1000, 1000);
+			printf("Input voltage: %.2fV\n\r", input_voltage);
+			}
+			
+			
 		}
 	
 	}
