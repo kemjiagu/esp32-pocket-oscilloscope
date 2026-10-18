@@ -43,7 +43,7 @@ void app_main(void)
 	uint32_t adc_data_size;
 	
 	adc_continuous_start(adc_handle);
-	
+	uint32_t period_num = 0;
 	while(1){
 		esp_err_t read_state =
 		adc_continuous_read(
@@ -52,7 +52,7 @@ void app_main(void)
 		sizeof(adc_data),
 		&adc_data_size,
 		50);
-	
+		
 		if(read_state == ESP_OK)
 		{
 			uint32_t num_parsed_samples;
@@ -65,15 +65,24 @@ void app_main(void)
 				adc_parsed_data,
 				 &num_parsed_samples);
 
-			if(adc_parsed_data[0].valid){
-			printf("Raw Adc: %lu \n\r", adc_parsed_data[0].raw_data);
-			vTaskDelay(pdMS_TO_TICKS(500)); //temporary for debugging
-			}
-			if(adc_parsed_data[0].valid)
+			for(uint32_t i = 0; i < num_parsed_samples; i++)
 			{
-			float input_voltage = adc_to_voltage(adc_parsed_data[0].raw_data, 1000, 1000);
-			printf("Input voltage: %.2fV\n\r", input_voltage);
+				if( adc_parsed_data[i].valid)
+				{
+					if(period_num % 4000 == 0)
+					{
+						float input_voltage = adc_to_voltage(adc_parsed_data[i].raw_data, 1000, 1000);
+						float voltage_time = get_volt_time(40000,period_num);
+						printf("Input voltage: %.2f V | Time: %.2f ms\r\n", input_voltage, voltage_time);
+										
+					}
+				}
+				period_num++;
 			}
+			
+				
+				
+			
 			
 			
 		}
