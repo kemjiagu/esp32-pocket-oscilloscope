@@ -21,7 +21,7 @@
 #include "lwip/sys.h"
 
 void wifi_init_softap(void);
-
+void init_nvs(void);
 									
 
 

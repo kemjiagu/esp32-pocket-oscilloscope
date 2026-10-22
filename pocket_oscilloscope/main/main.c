@@ -10,9 +10,14 @@
 #include "freertos/task.h"
 #include "soc/soc_caps.h"
 #include "oscilloscope.h"
+#include "nvs_flash.h"
+#include "wifi.h"
 
 void app_main(void)
 {
+	 init_nvs();
+	 wifi_init_softap();
+	 
 	adc_continuous_handle_t adc_handle;
 	adc_continuous_handle_cfg_t adc_handle_cfg = 
 	{
@@ -78,16 +83,12 @@ void app_main(void)
 					}
 				}
 				period_num++;
-			}
-			
-				
-				
-			
-			
+			}	
 			
 		}
 	
 	}
   
+	
 	
 }
