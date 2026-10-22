@@ -12,11 +12,14 @@
 #include "oscilloscope.h"
 #include "nvs_flash.h"
 #include "wifi.h"
+#include "websocket.h"
 
 void app_main(void)
 {
 	 init_nvs();
 	 wifi_init_softap();
+	 start_webserver();
+	 
 	 
 	adc_continuous_handle_t adc_handle;
 	adc_continuous_handle_cfg_t adc_handle_cfg = 

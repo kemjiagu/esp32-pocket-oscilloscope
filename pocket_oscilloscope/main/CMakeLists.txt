@@ -2,7 +2,7 @@
 # for more information about component CMakeLists.txt files.
 
 idf_component_register(
-    SRCS main.c  "oscilloscope.c"  "wifi.c"        # list the source files of this component
+    SRCS main.c  "oscilloscope.c"  "wifi.c"  "websocket.c"      # list the source files of this component
    
     INCLUDE_DIRS "."       # optional, add here public include directories
     PRIV_INCLUDE_DIRS   # optional, add here private include directories
