@@ -11,7 +11,7 @@
 #define MAIN_WEBSOCKET_H_
 
 httpd_handle_t start_webserver(void);
-esp_err_t uri_get_handler(httpd_req_t *req);
+esp_err_t ws_handler(httpd_req_t *req);
 void register_uri_handlers(httpd_handle_t server);
 
 

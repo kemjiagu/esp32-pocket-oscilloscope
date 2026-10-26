@@ -19,6 +19,8 @@ void app_main(void)
 	 init_nvs();
 	 wifi_init_softap();
 	 start_webserver();
+	
+	 
 	 
 	 
 	adc_continuous_handle_t adc_handle;
