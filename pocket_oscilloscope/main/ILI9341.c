@@ -1,0 +1,59 @@
+/*
+ * ILI9341.c
+ *
+ *  Created on: Nov 3, 2026
+ *      Author: aguke
+ */
+
+ 
+ #include "driver/spi_common.h"
+ #include "driver/spi_master.h"
+#include "esp_err.h"
+#include "hal/spi_types.h"
+ #include "ILI9341.h"
+ 
+ static spi_device_handle_t ili9341_handle;
+
+ void ili9341_spi_init(void)
+ {
+ 	spi_bus_config_t ili9341_bus_config = 
+ 	{
+ 		.mosi_io_num = SPI_MOSI,
+ 		.miso_io_num = SPI_MISO,
+ 		.sclk_io_num = SPI_SCLK,
+ 		.quadhd_io_num = -1,
+ 		.quadwp_io_num = -1
+ 	};
+ 	
+ 	spi_device_interface_config_t ili9341_intrfce_cnfg = 
+ 	{
+ 		.spics_io_num = SPI_CS,
+ 		.queue_size = 10,
+ 		.clock_speed_hz = 20e6,
+ 		.mode = 0
+ 	};
+	
+	spi_bus_initialize(
+		SPI2_HOST,
+		&ili9341_bus_config,
+		SPI_DMA_CH_AUTO
+	);
+
+	
+	spi_bus_add_device(
+		SPI2_HOST,
+		&ili9341_intrfce_cnfg,
+		&ili9341_handle
+	);
+ 	
+ 	
+ }
+ 
+ 
+	uint8_t command = 0x00;
+	spi_transaction_t ili9341_transaction = 
+	 	{
+	 		.length = 8,
+	 		.tx_buffer = &command
+	 	};
+ 
