@@ -19,6 +19,7 @@
 #define SPI_MISO 19
 #define SPI_SCLK 18
 #define SPI_CS    5
+#define SPI_DC 	 21
 
 
 void ili9341_spi_init(void);

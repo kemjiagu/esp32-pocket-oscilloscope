@@ -6,11 +6,14 @@
  */
 
  
- #include "driver/spi_common.h"
+ #include "driver/gpio.h"
+#include "driver/spi_common.h"
  #include "driver/spi_master.h"
 #include "esp_err.h"
+#include "esp_log_level.h"
 #include "hal/spi_types.h"
  #include "ILI9341.h"
+ #include "esp_log.h"
  
  static spi_device_handle_t ili9341_handle;
 
@@ -33,18 +36,18 @@
  		.mode = 0
  	};
 	
-	spi_bus_initialize(
+	ESP_ERROR_CHECK (spi_bus_initialize(
 		SPI2_HOST,
 		&ili9341_bus_config,
 		SPI_DMA_CH_AUTO
-	);
+	));
 
 	
-	spi_bus_add_device(
+	ESP_ERROR_CHECK(spi_bus_add_device(
 		SPI2_HOST,
 		&ili9341_intrfce_cnfg,
 		&ili9341_handle
-	);
+	));
  	
  	
  }
@@ -56,4 +59,14 @@
 	 		.length = 8,
 	 		.tx_buffer = &command
 	 	};
+		
+void ili9341_send_cmd(uint8_t cmd)
+{
+	command = cmd;
+	gpio_set_level(SPI_DC, 0);
+	
+	spi_transaction_t* transaction_ptr = &ili9341_transaction;
+	ESP_ERROR_CHECK( spi_device_polling_transmit(ili9341_handle, transaction_ptr) );
+	
+}
  
