@@ -107,4 +107,44 @@ void ili9341_init_display()
 	vTaskDelay(pdMS_TO_TICKS(200));
 	
 }
- 
+
+
+void ili9341_set_position(uint16_t sc, uint16_t ec, uint16_t sp, uint16_t ep)
+{
+	//the display needs two 8-bit halves to select row
+	uint8_t sc_top = 0, sc_bottom = 0;
+	uint8_t ec_top = 0, ec_bottom = 0;
+	uint8_t sp_top = 0, sp_bottom = 0;
+	uint8_t ep_top = 0, ep_bottom = 0;
+	
+	ili9341_send_cmd(COL_ADDR_SET);
+	sc_top = sc >> 8; //shifts top 8 bits to bottom
+	sc_bottom = sc & 0xFF; // preserves bottom 8 bits
+	
+	ec_top = ec >> 8;
+	ec_bottom = ec & 0xFF; 
+	
+	ili9341_send_data(sc_top);
+	ili9341_send_data(sc_bottom);
+	
+	ili9341_send_data(ec_top);
+	ili9341_send_data(ec_bottom);
+	
+	ili9341_send_cmd(ROW_ADDR_SET);
+	sp_top = sp >> 8; //shifts top 8 bits to bottom
+	sp_bottom = sp & 0xFF; // preserves bottom 8 bits
+		
+	ep_top = ep >> 8;
+	ep_bottom = ep & 0xFF; 
+		
+	ili9341_send_data(sp_top);
+	ili9341_send_data(sp_bottom);
+		
+	ili9341_send_data(ep_top);
+	ili9341_send_data(ep_bottom);
+		
+	
+	
+	
+	
+}
