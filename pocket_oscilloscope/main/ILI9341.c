@@ -11,6 +11,8 @@
  #include "driver/spi_master.h"
 #include "esp_err.h"
 #include "esp_log_level.h"
+#include "freertos/idf_additions.h"
+#include "freertos/projdefs.h"
 #include "hal/spi_types.h"
  #include "ILI9341.h"
  #include "esp_log.h"
@@ -59,7 +61,11 @@
 	 		.length = 8,
 	 		.tx_buffer = &command
 	 	};
+
 		
+
+		
+//send an 8 bit command to the diplay		
 void ili9341_send_cmd(uint8_t cmd)
 {
 	command = cmd;
@@ -67,6 +73,38 @@ void ili9341_send_cmd(uint8_t cmd)
 	
 	spi_transaction_t* transaction_ptr = &ili9341_transaction;
 	ESP_ERROR_CHECK( spi_device_polling_transmit(ili9341_handle, transaction_ptr) );
+	
+}
+
+
+//send an 8 bit parameter to the display	
+void ili9341_send_data(uint8_t data)
+{
+	command = data;
+	gpio_set_level(SPI_DC, 1);
+	
+	spi_transaction_t* transaction_ptr = &ili9341_transaction;
+	ESP_ERROR_CHECK( spi_device_polling_transmit(ili9341_handle, transaction_ptr) );
+	
+}
+
+void ili9341_init_display()
+{
+	ili9341_send_cmd(SOFTWARE_RST);
+	vTaskDelay(pdMS_TO_TICKS(200));
+	
+ 	ili9341_send_cmd(SLEEP_OUT);
+	vTaskDelay(pdMS_TO_TICKS(200));
+	
+	ili9341_send_cmd(PXL_FORMT_SET);
+	vTaskDelay(pdMS_TO_TICKS(200));
+	
+	//sets to 16 bit RGB
+	ili9341_send_data(0x55);
+	vTaskDelay(pdMS_TO_TICKS(200));
+	
+	ili9341_send_cmd(DISPLAY_ON);
+	vTaskDelay(pdMS_TO_TICKS(200));
 	
 }
  

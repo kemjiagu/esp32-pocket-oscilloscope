@@ -1,3 +1,4 @@
+#include "ILI9341.h"
 #include "esp_adc/adc_continuous.h"
 #include "esp_err.h"
 #include "hal/adc_types.h"
@@ -19,6 +20,8 @@ void app_main(void)
 	 init_nvs();
 	 wifi_init_softap();
 	 start_webserver();
+	 ili9341_spi_init();
+	 ili9341_init_display();
 	
 	 
 	 
