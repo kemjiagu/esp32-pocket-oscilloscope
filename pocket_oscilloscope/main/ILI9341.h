@@ -17,6 +17,9 @@
 #define DISPLAY_ON 0x29
 #define COL_ADDR_SET 0x2A
 #define ROW_ADDR_SET 0x2B
+#define RAM_WRITE 	0x2C
+#define MADCTL   0x36  // memory access control
+#define MADCTL_LANDSCAPE 0x28 // row and column swap + BGR
 
 //data
 #define PXL_FORMT_SET 0x3A
@@ -27,16 +30,17 @@
 #define SPI_SCLK 18
 #define SPI_CS    5
 #define SPI_DC 	 21
+#define SPI_RST	22
 
 //color declarations
-
-
-
-
+#define RED 0xF800
 
 void ili9341_spi_init(void);
+
 void ili9341_send_cmd(uint8_t cmd);
+
 void ili9341_init_display(void);
+
 void ili9341_send_data(uint8_t cmd);
 
 /*
@@ -49,5 +53,20 @@ void ili9341_send_data(uint8_t cmd);
 
 */
 void ili9341_set_position(uint16_t sc, uint16_t ec, uint16_t sp, uint16_t ep);
+
+/*
+@brief fills selected region with the color of the parameter
+
+@param color: color to fill the region with
+@param sc start position of column
+@param ec end position of column
+@param sp start position of row
+@param ep end position of row
+
+Note: in landscape mode
+X: 0-319
+Y: 0-239
+*/
+void ili9341_draw_fill(uint16_t color, uint16_t sc, uint16_t ec, uint16_t sp, uint16_t ep);
 
 #endif /* MAIN_ILI9341_H_ */

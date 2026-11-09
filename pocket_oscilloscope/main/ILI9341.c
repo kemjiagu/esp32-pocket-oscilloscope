@@ -21,6 +21,10 @@
 
  void ili9341_spi_init(void)
  {
+	gpio_reset_pin(SPI_DC);
+	gpio_set_direction(SPI_DC, GPIO_MODE_OUTPUT);
+	gpio_set_level(SPI_DC, 0);
+	
  	spi_bus_config_t ili9341_bus_config = 
  	{
  		.mosi_io_num = SPI_MOSI,
@@ -90,17 +94,28 @@ void ili9341_send_data(uint8_t data)
 
 void ili9341_init_display()
 {
+	gpio_set_direction(SPI_RST, GPIO_MODE_OUTPUT);
+	gpio_set_level(SPI_RST, 1);  
+	vTaskDelay(pdMS_TO_TICKS(10));
+
+	gpio_set_level(SPI_RST, 0);  
+	vTaskDelay(pdMS_TO_TICKS(20));
+
+	gpio_set_level(SPI_RST, 1);  
+	vTaskDelay(pdMS_TO_TICKS(120));
+		
 	ili9341_send_cmd(SOFTWARE_RST);
 	vTaskDelay(pdMS_TO_TICKS(200));
 	
  	ili9341_send_cmd(SLEEP_OUT);
 	vTaskDelay(pdMS_TO_TICKS(200));
 	
-	ili9341_send_cmd(PXL_FORMT_SET);
+	ili9341_send_cmd(MADCTL);
+	ili9341_send_data(MADCTL_LANDSCAPE);
 	vTaskDelay(pdMS_TO_TICKS(200));
 	
-	//sets to 16 bit RGB
-	ili9341_send_data(0x55);
+	ili9341_send_cmd(PXL_FORMT_SET);
+	ili9341_send_data(0x55);//sets to 16 bit RGB
 	vTaskDelay(pdMS_TO_TICKS(200));
 	
 	ili9341_send_cmd(DISPLAY_ON);
@@ -142,9 +157,21 @@ void ili9341_set_position(uint16_t sc, uint16_t ec, uint16_t sp, uint16_t ep)
 		
 	ili9341_send_data(ep_top);
 	ili9341_send_data(ep_bottom);
-		
 	
 	
+}
+
+void ili9341_draw_fill(uint16_t color, uint16_t sc, uint16_t ec, uint16_t sp, uint16_t ep)
+{	
+	ili9341_set_position(sc, ec, sp, ep);
+	ili9341_send_cmd(RAM_WRITE);
 	
-	
+	for(uint16_t row = sp; row <= ep; row++)
+	{		
+		for(uint16_t col = sc; col <= ec; col++)
+		{
+			ili9341_send_data(color >> 8); //send top 8-bits of color
+			ili9341_send_data(color & 0xFF); //bottom 8-bits of color
+		}
+	}
 }

@@ -17,11 +17,12 @@
 
 void app_main(void)
 {
-	 init_nvs();
-	 wifi_init_softap();
-	 start_webserver();
+	 //init_nvs();
+	 //wifi_init_softap();
+	 //start_webserver();
 	 ili9341_spi_init();
 	 ili9341_init_display();
+	 ili9341_draw_fill(RED, 0, 319, 0, 239);
 	
 	 
 	 
