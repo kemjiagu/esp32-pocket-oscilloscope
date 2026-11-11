@@ -20,8 +20,6 @@
 #define RAM_WRITE 	0x2C
 #define MADCTL   0x36  // memory access control
 #define MADCTL_LANDSCAPE 0x28 // row and column swap + BGR
-
-//data
 #define PXL_FORMT_SET 0x3A
 
 //pin declarations
@@ -33,7 +31,10 @@
 #define SPI_RST	22
 
 //color declarations
-#define RED 0xF800
+#define COLOR_RED 0xF800
+#define COLOR_BLACK 0x000
+#define COLOR_WHITE 0xFFFF
+#define COLOR_YELLOW 0xFFE0
 
 void ili9341_spi_init(void);
 
@@ -69,4 +70,5 @@ Y: 0-239
 */
 void ili9341_draw_fill(uint16_t color, uint16_t sc, uint16_t ec, uint16_t sp, uint16_t ep);
 
+void ili9341_draw_line(uint16_t color, int x0, int y0, int x1, int y1);
 #endif /* MAIN_ILI9341_H_ */

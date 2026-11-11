@@ -16,6 +16,7 @@
 #include "hal/spi_types.h"
  #include "ILI9341.h"
  #include "esp_log.h"
+ #include "math.h"
  
  static spi_device_handle_t ili9341_handle;
 
@@ -172,6 +173,45 @@ void ili9341_draw_fill(uint16_t color, uint16_t sc, uint16_t ec, uint16_t sp, ui
 		{
 			ili9341_send_data(color >> 8); //send top 8-bits of color
 			ili9341_send_data(color & 0xFF); //bottom 8-bits of color
+		}
+	}
+}
+
+
+void ili9341_draw_line(uint16_t color, int x0, int y0, int x1, int y1)
+{
+	//change in x and y
+	int dx = abs(x1 - x0);
+	int dy = -abs(y1 - y0);
+	
+	//step direction
+	int sx = (x0 < x1) ? 1 : -1;
+	int sy = (y0 < y1) ? 1 : -1;
+	
+	//error
+	int err = dx + dy;
+	
+	while(1)
+	{
+		ili9341_draw_fill(color, x0, x0, y0, y0);
+		
+		//exit case
+		if(x0 == x1 && y0 == y1)
+		{ 
+			break;
+		}
+		
+		int e2 = 2 * err;
+		if(e2 >= dy)
+		{
+			err += dy;
+			x0 += sx;
+		}
+		
+		if(e2 <=dx)
+		{
+			err += dx;
+			y0 += sy;
 		}
 	}
 }
