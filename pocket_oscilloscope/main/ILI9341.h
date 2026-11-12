@@ -70,5 +70,23 @@ Y: 0-239
 */
 void ili9341_draw_fill(uint16_t color, uint16_t sc, uint16_t ec, uint16_t sp, uint16_t ep);
 
+/*
+@brief draws a line on the display using Bresenham's Algorithm
+
+@param color: color to fill the region with
+@param x0 start point of x
+@param x1 end point of x
+@param y0 start point of y
+@param y1 end point of y
+
+Note: in landscape mode
+X: 0-319
+Y: 0-239
+*/
 void ili9341_draw_line(uint16_t color, int x0, int y0, int x1, int y1);
+
+//draws a centered grid in the color of the argument
+void ili9341_draw_grid(uint16_t color);
+
+
 #endif /* MAIN_ILI9341_H_ */

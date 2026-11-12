@@ -22,8 +22,8 @@ void app_main(void)
 	 //start_webserver();
 	 ili9341_spi_init();
 	 ili9341_init_display();
-	 ili9341_draw_fill(COLOR_RED, 0, 319, 0, 239);
-	
+	 ili9341_draw_fill(COLOR_BLACK, 0, 319, 0, 239);
+	 ili9341_draw_grid(COLOR_WHITE);
 	 
 	 
 	 
