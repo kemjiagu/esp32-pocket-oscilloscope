@@ -9,10 +9,17 @@
 #include "oscilloscope.h"
 #include "esp_adc/adc_continuous.h"
 #include <stdint.h>
+
+#define R1_OHMS 1000U
+#define R2_OHMS 1000U
+#define ADC_SAMPLE_RATE 40000U
+
 static adc_continuous_handle_t adc_handle;
 static uint8_t adc_data[256];
 static uint32_t adc_data_size;
 static uint32_t period_num = 0;
+static uint32_t num_parsed_samples = 0;
+static adc_continuous_data_t adc_parsed_data[sizeof(adc_data_size) / SOC_ADC_DIGI_RESULT_BYTES];
 
 void  oscillo_adc_init(void)
 {
@@ -37,7 +44,7 @@ void  oscillo_adc_init(void)
 			.pattern_num = 1,
 			.adc_pattern = &adc_pattern,
 			.conv_mode =  ADC_CONV_SINGLE_UNIT_1,
-			.sample_freq_hz = 40000,
+			.sample_freq_hz = ADC_SAMPLE_RATE,
 		};
 		adc_continuous_config(adc_handle, &adc_config);
 		
@@ -57,9 +64,7 @@ void oscillo_adc_read(void)
 			
 			if(read_state == ESP_OK)
 			{
-				uint32_t num_parsed_samples;
-				adc_continuous_data_t adc_parsed_data[adc_data_size / SOC_ADC_DIGI_RESULT_BYTES];
-				
+		
 				adc_continuous_parse_data(
 					adc_handle, 
 					adc_data,
@@ -73,9 +78,9 @@ void oscillo_adc_read(void)
 					{
 						if(period_num % 4000 == 0)
 						{
-							float input_voltage = adc_to_voltage(adc_parsed_data[i].raw_data, 1000, 1000);
-							float voltage_time = get_volt_time(40000,period_num);
-							printf("Input voltage: %.2f V | Time: %.2f ms\r\n", input_voltage, voltage_time);
+							float input_voltage = adc_to_voltage(adc_parsed_data[i].raw_data);
+							float voltage_time = get_volt_time(period_num);
+							printf("Input voltage: %.2f V | Time: %.2f s\r\n", input_voltage, voltage_time);
 											
 						}
 					}
@@ -88,45 +93,88 @@ void oscillo_adc_read(void)
 	  
 		
 		  
- float adc_to_voltage(uint16_t raw_adc,uint16_t R1, uint16_t R2)
+ float adc_to_voltage(uint16_t raw_adc)
  {
 	float in_voltage;
 	float adc_voltage;
 	adc_voltage = (raw_adc / 4096.0f) * 3.3f; //multiply esp32 max voltage by ADC range used
-	in_voltage = adc_voltage *((float)R1 + R2 )/ R1; //undo voltage divider
+	in_voltage = adc_voltage *((float)R1_OHMS + R2_OHMS )/ R1_OHMS; //undo voltage divider
 	
 	return in_voltage;
  }
  
  
- float get_volt_time(uint16_t frequency,uint32_t period_num)
+ float get_volt_time(uint32_t period_num)
 {
-	float period = 1000.0/frequency; //1000.0 for ms instead of seconds
+	float period = 1.0/ADC_SAMPLE_RATE; //1 for seconds
 	float time = period*period_num; // gets the time for a specific period num
 	return time;
 }
 
-#if 0 //TODO: finish function
-static point oscillo_points[100];
 
-void oscillo_set_points(float time_div_ms, float volt_div)
+
+void oscillo_set_points(float time_div_s, float volt_div)
 {
 	static uint64_t period_num = 0;
-	uint32_t size_of_array = sizeof(oscillo_points) / sizeof(oscillo_points[0]);
+	static uint16_t oscillo_points[320];
 	
-	float volt_time = get_volt_time(40000, period_num);
-	float input_voltage = adc_to_voltage(uint16_t raw_adc, uint16_t R1, uint16_t R2)
+	float time_window = time_div_s * 10;
+	uint32_t total_sample_amount = ADC_SAMPLE_RATE * time_window;
+	
+	//number of pixels per division: screen width / number of horizontal divisions
+	uint16_t pxl_per_div_horiz = 320/10;
+	
+	//number of pixels per division vertically: screen height / number of vertical divisions
+	uint16_t pxl_per_div_vert = 240/8;
 	
 	
+	static float voltage_sum = 0;
+	static uint16_t sample_count = 0;
+	static float average_voltage = 0;
+	static uint16_t x_prev = 0;
 	
-	for(int i = 0; i < size_of_array; i++)
+	for(int i = 0; i < num_parsed_samples; i++)
 	{
-		oscillo_points[i].x = (volt_time/time_div_ms) * 32;
-		oscillo_points[i].y = 
+		if(adc_parsed_data[i].valid)
+		{
+		float volt_time = get_volt_time( period_num);
+		float input_voltage = adc_to_voltage(adc_parsed_data[i].raw_data);
+		
+		uint16_t x = (volt_time / time_div_s) * pxl_per_div_horiz;
+		
+		/* when x's value is the same as it was,
+		   increment, get total voltage and sample count
+		   to average for downsampling
+		   */	
+		if(x == x_prev)
+		{
+			voltage_sum += input_voltage;
+			sample_count++;
+		}
+		/* when x's value changes, get the average
+		for that specific x value, then reset.*/
+		else
+		{
+		average_voltage = voltage_sum / sample_count;
+		uint16_t y = 120 - (average_voltage/volt_div) * pxl_per_div_vert;
+		oscillo_points[x_prev] = y;
+		
+		sample_count = 0;
+		voltage_sum = 0;
+		
+		voltage_sum = input_voltage;
+		sample_count++;
+		
+		x_prev = x;
+		}
+
 	}
+	
+	period_num++;
+  }
+
 }
 
-#endif
 
 
 

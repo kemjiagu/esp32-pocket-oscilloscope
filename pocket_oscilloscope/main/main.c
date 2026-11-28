@@ -26,6 +26,7 @@ void app_main(void)
 	 ili9341_draw_fill(COLOR_BLACK, 0, 319, 0, 239);
 	 ili9341_draw_grid(COLOR_WHITE);
 	 
+	 
 	 while(1)
 	 {
 	 		
