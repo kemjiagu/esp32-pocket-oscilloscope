@@ -221,3 +221,11 @@ void ili9341_draw_grid(uint16_t color)
 	ili9341_draw_line(color, 160, 0, 160, 239);   // vertical
 	ili9341_draw_line(color, 0, 120, 319, 120);   // horizontal
 }
+
+void ili9341_draw_waveform(const uint16_t points[320])
+{
+	for(int i = 0; i < 319; i++)
+	{
+	ili9341_draw_line(COLOR_GREEN, i, points[i], i+1, points[i+1]);
+	}
+}

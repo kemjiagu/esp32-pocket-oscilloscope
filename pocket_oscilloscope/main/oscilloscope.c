@@ -19,7 +19,9 @@ static uint8_t adc_data[256];
 static uint32_t adc_data_size;
 static uint32_t period_num = 0;
 static uint32_t num_parsed_samples = 0;
-static adc_continuous_data_t adc_parsed_data[sizeof(adc_data_size) / SOC_ADC_DIGI_RESULT_BYTES];
+static adc_continuous_data_t adc_parsed_data[sizeof(adc_data) / SOC_ADC_DIGI_RESULT_BYTES];
+
+uint16_t oscillo_points[320];
 
 void  oscillo_adc_init(void)
 {
@@ -116,7 +118,7 @@ void oscillo_adc_read(void)
 void oscillo_set_points(float time_div_s, float volt_div)
 {
 	static uint64_t period_num = 0;
-	static uint16_t oscillo_points[320];
+	
 	
 	float time_window = time_div_s * 10;
 	uint32_t total_sample_amount = ADC_SAMPLE_RATE * time_window;
@@ -148,6 +150,7 @@ void oscillo_set_points(float time_div_s, float volt_div)
 		   */	
 		if(x == x_prev)
 		{
+			
 			voltage_sum += input_voltage;
 			sample_count++;
 		}
@@ -169,8 +172,14 @@ void oscillo_set_points(float time_div_s, float volt_div)
 		}
 
 	}
-	
+	if(period_num < total_sample_amount - 1)
+	{
 	period_num++;
+	}
+	else 
+	{
+		period_num = 0;
+	}
   }
 
 }

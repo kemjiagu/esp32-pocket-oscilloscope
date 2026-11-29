@@ -10,6 +10,8 @@
 
 
 #include <stdint.h>
+#include "oscilloscope.h"
+
 //commands
 #define SOFTWARE_RST 0x01
 #define DISPLAY_OFF 0x28
@@ -35,6 +37,8 @@
 #define COLOR_BLACK 0x000
 #define COLOR_WHITE 0xFFFF
 #define COLOR_YELLOW 0xFFE0
+#define COLOR_GREEN 0x07E0
+
 
 void ili9341_spi_init(void);
 
@@ -87,6 +91,8 @@ void ili9341_draw_line(uint16_t color, int x0, int y0, int x1, int y1);
 
 //draws a centered grid in the color of the argument
 void ili9341_draw_grid(uint16_t color);
+
+void ili9341_draw_waveform(const uint16_t points[320]);
 
 
 

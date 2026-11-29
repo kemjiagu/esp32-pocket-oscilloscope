@@ -1,15 +1,10 @@
 #include "ILI9341.h"
-#include "esp_adc/adc_continuous.h"
-#include "esp_err.h"
-#include "hal/adc_types.h"
-#include <stdint.h>
-#include <stdio.h>
 #include <stdbool.h>
 #include <unistd.h>
 #include <esp_adc/adc_oneshot.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "soc/soc_caps.h"
+#include "freertos/task.h"
 #include "oscilloscope.h"
 #include "nvs_flash.h"
 #include "wifi.h"
@@ -24,13 +19,16 @@ void app_main(void)
 	 ili9341_spi_init();
 	 ili9341_init_display();
 	 ili9341_draw_fill(COLOR_BLACK, 0, 319, 0, 239);
-	 ili9341_draw_grid(COLOR_WHITE);
+	 //ili9341_draw_grid(COLOR_WHITE);
 	 
 	 
 	 while(1)
 	 {
 	 		
 	 	oscillo_adc_read();
+		oscillo_set_points(0.001, 1.0);
+		ili9341_draw_waveform(oscillo_points);
+		vTaskDelay(pdMS_TO_TICKS(10));
 	 }
 	 
 }
