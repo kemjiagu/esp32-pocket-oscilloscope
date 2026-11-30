@@ -17,6 +17,7 @@
  #include "ILI9341.h"
  #include "esp_log.h"
  #include "math.h"
+ #include "string.h"
  
  static spi_device_handle_t ili9341_handle;
 
@@ -224,8 +225,22 @@ void ili9341_draw_grid(uint16_t color)
 
 void ili9341_draw_waveform(const uint16_t points[320])
 {
+	static uint16_t prev_points[320];
+	
 	for(int i = 0; i < 319; i++)
 	{
 	ili9341_draw_line(COLOR_GREEN, i, points[i], i+1, points[i+1]);
 	}
+	memcpy(prev_points, points, sizeof(prev_points));
+	
+	#if 0 //TODO: finish reset waveform
+	for(int j = 0; j < 319; j++)
+	{
+		if(prev_points[j] == points[j])
+		{
+			
+		}
+	}
+	#endif
+	
 }

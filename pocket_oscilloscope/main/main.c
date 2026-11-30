@@ -23,11 +23,12 @@ void app_main(void)
 	 
 	 
 	 while(1)
-	 {
-	 		
+	 {	 		
 	 	oscillo_adc_read();
-		oscillo_set_points(0.001, 1.0);
-		ili9341_draw_waveform(oscillo_points);
+		if (oscillo_set_points(0.001, 1.0) == true)
+		{
+			ili9341_draw_waveform(oscillo_points);
+		}
 		vTaskDelay(pdMS_TO_TICKS(10));
 	 }
 	 

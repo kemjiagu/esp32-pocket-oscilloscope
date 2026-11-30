@@ -115,7 +115,7 @@ void oscillo_adc_read(void)
 
 
 
-void oscillo_set_points(float time_div_s, float volt_div)
+bool oscillo_set_points(float time_div_s, float volt_div)
 {
 	static uint64_t period_num = 0;
 	
@@ -178,10 +178,19 @@ void oscillo_set_points(float time_div_s, float volt_div)
 	}
 	else 
 	{
+		average_voltage = voltage_sum/ sample_count;
+		uint16_t y = 120 - (average_voltage/volt_div) * pxl_per_div_vert;
+		oscillo_points[x_prev] = y;
+		
+		sample_count = 0;
 		period_num = 0;
+		voltage_sum = 0;
+		x_prev = 0;
+		
+		return true;
 	}
   }
-
+return false;
 }
 
 
