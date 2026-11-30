@@ -227,20 +227,22 @@ void ili9341_draw_waveform(const uint16_t points[320])
 {
 	static uint16_t prev_points[320];
 	
+	
+	for(int j = 0; j < 319; j++)
+		{
+			if (prev_points[j] != points[j] || prev_points[j+1] != points[j+1])
+			{
+			    ili9341_draw_line(COLOR_BLACK,  j, prev_points[j], j+1, prev_points[j+1]);
+			}
+		}
+	
 	for(int i = 0; i < 319; i++)
 	{
 	ili9341_draw_line(COLOR_GREEN, i, points[i], i+1, points[i+1]);
 	}
+	
+	
 	memcpy(prev_points, points, sizeof(prev_points));
 	
-	#if 0 //TODO: finish reset waveform
-	for(int j = 0; j < 319; j++)
-	{
-		if(prev_points[j] == points[j])
-		{
-			
-		}
-	}
-	#endif
 	
 }

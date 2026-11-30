@@ -29,6 +29,7 @@ void app_main(void)
 		{
 			ili9341_draw_waveform(oscillo_points);
 		}
+		//TODO: remove delay after fixing watchdog starvation
 		vTaskDelay(pdMS_TO_TICKS(10));
 	 }
 	 
