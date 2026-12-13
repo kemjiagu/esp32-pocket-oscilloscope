@@ -82,7 +82,7 @@ void oscillo_adc_read(void)
 						{
 							float input_voltage = adc_to_voltage(adc_parsed_data[i].raw_data);
 							float voltage_time = get_volt_time(period_num);
-							printf("Input voltage: %.2f V | Time: %.2f s\r\n", input_voltage, voltage_time);
+							//printf("Input voltage: %.2f V | Time: %.2f s\r\n", input_voltage, voltage_time);
 											
 						}
 					}

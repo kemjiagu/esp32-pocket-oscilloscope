@@ -61,37 +61,49 @@
  }
  
  
-	uint8_t command = 0x00;
-	spi_transaction_t ili9341_transaction = 
+	
+	spi_transaction_t byte_transaction = 
 	 	{
-	 		.length = 8,
-	 		.tx_buffer = &command
+	 		.length = 8
 	 	};
-
 		
+		
+	spi_transaction_t batch_transaction = 
+	{
+		.length = 0
+	};
+
+
 
 		
 //send an 8 bit command to the diplay		
 void ili9341_send_cmd(uint8_t cmd)
 {
-	command = cmd;
+	byte_transaction.tx_buffer = &cmd;
 	gpio_set_level(SPI_DC, 0);
-	
-	spi_transaction_t* transaction_ptr = &ili9341_transaction;
-	ESP_ERROR_CHECK( spi_device_polling_transmit(ili9341_handle, transaction_ptr) );
+
+	ESP_ERROR_CHECK( spi_device_polling_transmit(ili9341_handle, &byte_transaction) );
 	
 }
 
 
-//send an 8 bit parameter to the display	
-void ili9341_send_data(uint8_t data)
+//send a buffer with variable length to the display	
+void ili9341_send_batch(const uint8_t* data, uint8_t byte_num)
 {
-	command = data;
+    batch_transaction.tx_buffer = data;
+	batch_transaction.length = byte_num * 8;
 	gpio_set_level(SPI_DC, 1);
 	
-	spi_transaction_t* transaction_ptr = &ili9341_transaction;
-	ESP_ERROR_CHECK( spi_device_polling_transmit(ili9341_handle, transaction_ptr) );
+	ESP_ERROR_CHECK( spi_device_polling_transmit(ili9341_handle, &batch_transaction) );
 	
+}
+
+void ili9341_send_data_byte(uint8_t data)
+{
+	byte_transaction.tx_buffer = &data;
+	gpio_set_level(SPI_DC, 1);
+
+	ESP_ERROR_CHECK( spi_device_polling_transmit(ili9341_handle, &byte_transaction) );
 }
 
 void ili9341_init_display()
@@ -113,11 +125,11 @@ void ili9341_init_display()
 	vTaskDelay(pdMS_TO_TICKS(200));
 	
 	ili9341_send_cmd(MADCTL);
-	ili9341_send_data(MADCTL_LANDSCAPE);
+	ili9341_send_data_byte(MADCTL_LANDSCAPE);
 	vTaskDelay(pdMS_TO_TICKS(200));
 	
 	ili9341_send_cmd(PXL_FORMT_SET);
-	ili9341_send_data(0x55);//sets to 16 bit RGB
+	ili9341_send_data_byte(0x55);//sets to 16 bit RGB
 	vTaskDelay(pdMS_TO_TICKS(200));
 	
 	ili9341_send_cmd(DISPLAY_ON);
@@ -141,11 +153,15 @@ void ili9341_set_position(uint16_t sc, uint16_t ec, uint16_t sp, uint16_t ep)
 	ec_top = ec >> 8;
 	ec_bottom = ec & 0xFF; 
 	
-	ili9341_send_data(sc_top);
-	ili9341_send_data(sc_bottom);
+	uint8_t col_buffer[4] = 
+	{
+		sc_top,
+		sc_bottom,
+		ec_top,
+		ec_bottom
+	};
 	
-	ili9341_send_data(ec_top);
-	ili9341_send_data(ec_bottom);
+	ili9341_send_batch(col_buffer,4);
 	
 	ili9341_send_cmd(ROW_ADDR_SET);
 	sp_top = sp >> 8; //shifts top 8 bits to bottom
@@ -154,12 +170,15 @@ void ili9341_set_position(uint16_t sc, uint16_t ec, uint16_t sp, uint16_t ep)
 	ep_top = ep >> 8;
 	ep_bottom = ep & 0xFF; 
 		
-	ili9341_send_data(sp_top);
-	ili9341_send_data(sp_bottom);
+	uint8_t row_buffer[4] = 
+		{
+			sp_top,
+			sp_bottom,
+			ep_top,
+			ep_bottom
+		};
 		
-	ili9341_send_data(ep_top);
-	ili9341_send_data(ep_bottom);
-	
+	ili9341_send_batch(row_buffer, 4);
 	
 }
 
@@ -172,8 +191,8 @@ void ili9341_draw_fill(uint16_t color, uint16_t sc, uint16_t ec, uint16_t sp, ui
 	{		
 		for(uint16_t col = sc; col <= ec; col++)
 		{
-			ili9341_send_data(color >> 8); //send top 8-bits of color
-			ili9341_send_data(color & 0xFF); //bottom 8-bits of color
+			ili9341_send_data_byte(color >> 8); //send top 8-bits of color
+			ili9341_send_data_byte(color & 0xFF); //bottom 8-bits of color
 		}
 	}
 }
@@ -243,6 +262,5 @@ void ili9341_draw_waveform(const uint16_t points[320])
 	
 	
 	memcpy(prev_points, points, sizeof(prev_points));
-	
 	
 }
