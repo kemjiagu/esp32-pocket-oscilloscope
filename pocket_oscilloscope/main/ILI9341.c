@@ -88,10 +88,12 @@ void ili9341_send_cmd(uint8_t cmd)
 
 
 //send a buffer with variable length to the display	
-void ili9341_send_batch(const uint8_t* data, uint8_t byte_num)
+void ili9341_send_batch(const uint8_t* data, size_t byte_num)
 {
     batch_transaction.tx_buffer = data;
 	batch_transaction.length = byte_num * 8;
+	batch_transaction.rxlength = 0;
+	
 	gpio_set_level(SPI_DC, 1);
 	
 	ESP_ERROR_CHECK( spi_device_polling_transmit(ili9341_handle, &batch_transaction) );
@@ -187,14 +189,38 @@ void ili9341_draw_fill(uint16_t color, uint16_t sc, uint16_t ec, uint16_t sp, ui
 	ili9341_set_position(sc, ec, sp, ep);
 	ili9341_send_cmd(RAM_WRITE);
 	
-	for(uint16_t row = sp; row <= ep; row++)
-	{		
-		for(uint16_t col = sc; col <= ec; col++)
+	uint16_t col_len = ec - sc + 1;
+	uint16_t row_len = ep - sp + 1;
+	
+	uint8_t color_buffer[2] =
 		{
-			ili9341_send_data_byte(color >> 8); //send top 8-bits of color
-			ili9341_send_data_byte(color & 0xFF); //bottom 8-bits of color
-		}
+		color >> 8,
+		color & 0xFF
+		};
+		
+	uint8_t fill_buffer[32];
+	
+	for(int i = 0; i < sizeof(fill_buffer); i+=2)
+	{
+		fill_buffer[i] = color_buffer[0];
+		fill_buffer[i + 1 ] = color_buffer[1];
 	}
+	
+	uint32_t total_pixels =  col_len * row_len;
+	uint16_t pixels_per_batch = sizeof(fill_buffer) / 2;
+	uint16_t full_batches = total_pixels / pixels_per_batch;
+	uint32_t remainder_pixels =  total_pixels % pixels_per_batch;
+	
+	for(int i = 0; i < full_batches; i++)
+	{
+		ili9341_send_batch(fill_buffer, sizeof(fill_buffer));
+	}
+	
+	if(remainder_pixels != 0)
+	{
+		ili9341_send_batch(fill_buffer, remainder_pixels * 2);
+	}
+	
 }
 
 

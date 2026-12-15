@@ -24,7 +24,7 @@ void app_main(void)
 	 ili9341_draw_fill(COLOR_BLACK, 0, 319, 0, 239);
 	 uint64_t end = esp_timer_get_time();
 	 uint64_t time_elapsed = end - start;
-	 printf("Draw fill execution time: %lld us\n", time_elapsed);
+	// printf("Draw fill execution time: %lld us\n", time_elapsed);
 	 //ili9341_draw_grid(COLOR_WHITE);
 	 
 	 
@@ -34,7 +34,7 @@ void app_main(void)
 	 	oscillo_adc_read();
 		end = esp_timer_get_time();
 		time_elapsed = end - start;
-		printf("ADC read execution time: %lld us\n", time_elapsed);
+		//printf("ADC read execution time: %lld us\n", time_elapsed);
 		
 		if (oscillo_set_points(0.001, 1.0) == true)
 		{

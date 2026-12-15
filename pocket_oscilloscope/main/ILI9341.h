@@ -46,7 +46,7 @@ void ili9341_send_cmd(uint8_t cmd);
 
 void ili9341_init_display(void);
 
-void ili9341_send_batch(const uint8_t* data, uint8_t byte_num);
+void ili9341_send_batch(const uint8_t* data, size_t byte_num);
 
 void ili9341_send_data_byte(uint8_t data);
 
