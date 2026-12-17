@@ -38,6 +38,11 @@ void app_main(void)
 		
 		if (oscillo_set_points(0.001, 1.0) == true)
 		{
+			start = esp_timer_get_time();
+			ili9341_restore_background(oscillo_points);
+			end = esp_timer_get_time();
+			time_elapsed = end - start;
+			printf("Restore background execution time: %lld us\n", time_elapsed);
 		    start = esp_timer_get_time();
 			ili9341_draw_waveform(oscillo_points);
 			end = esp_timer_get_time();

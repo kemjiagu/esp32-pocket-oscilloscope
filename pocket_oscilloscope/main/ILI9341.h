@@ -96,6 +96,8 @@ void ili9341_draw_grid(uint16_t color);
 
 void ili9341_draw_waveform(const uint16_t points[320]);
 
+void ili9341_restore_background(const uint16_t points[320]);
+
 
 
 #endif /* MAIN_ILI9341_H_ */
