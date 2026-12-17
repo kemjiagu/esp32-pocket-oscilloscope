@@ -33,12 +33,12 @@
 #define SPI_RST	22
 
 //color declarations
-#define COLOR_RED 0xF800
-#define COLOR_BLACK 0x000
-#define COLOR_WHITE 0xFFFF
+#define COLOR_RED    0xF800
+#define COLOR_BLACK  0x000
+#define COLOR_WHITE  0xFFFF
 #define COLOR_YELLOW 0xFFE0
-#define COLOR_GREEN 0x07E0
-
+#define COLOR_GREEN  0x07E0
+#define COLOR_GRAY   0x8410
 
 void ili9341_spi_init(void);
 

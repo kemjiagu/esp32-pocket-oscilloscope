@@ -266,6 +266,26 @@ void ili9341_draw_grid(uint16_t color)
 {
 	ili9341_draw_fill(color, 160, 160, 0, 239); // vertical 
 	ili9341_draw_fill(color, 0, 319, 120, 120); // horizontal
+	
+	for(uint16_t i = 32; i <= 319; i+=32)
+	{
+		if(i == 160 )
+		{
+			continue;
+		}
+		ili9341_draw_fill(COLOR_GRAY, i, i, 0, 239);
+		
+	
+	}
+	for(uint16_t j = 30; j <= 239; j+= 30)
+	{
+		if(j == 120 )
+		{
+			continue;
+		}
+			ili9341_draw_fill(COLOR_GRAY, 0, 319, j, j);
+			
+	}
 }
 
 void ili9341_draw_waveform(const uint16_t points[320])
