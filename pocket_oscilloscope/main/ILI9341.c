@@ -264,8 +264,8 @@ void ili9341_draw_line(uint16_t color, int x0, int y0, int x1, int y1)
 
 void ili9341_draw_grid(uint16_t color)
 {
-	ili9341_draw_line(color, 160, 0, 160, 239);   // vertical
-	ili9341_draw_line(color, 0, 120, 319, 120);   // horizontal
+	ili9341_draw_fill(color, 160, 160, 0, 239); // vertical 
+	ili9341_draw_fill(color, 0, 319, 120, 120); // horizontal
 }
 
 void ili9341_draw_waveform(const uint16_t points[320])
