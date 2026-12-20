@@ -8,6 +8,7 @@
 
 #include "oscilloscope.h"
 #include "esp_adc/adc_continuous.h"
+#include <math.h>
 #include <stdint.h>
 
 #define R1_OHMS 1000U
@@ -140,7 +141,12 @@ bool oscillo_set_points(float time_div_s, float volt_div)
 		if(adc_parsed_data[i].valid)
 		{
 		float volt_time = get_volt_time( period_num);
-		float input_voltage = adc_to_voltage(adc_parsed_data[i].raw_data);
+		//float input_voltage = adc_to_voltage(adc_parsed_data[i].raw_data);
+		
+		float frequency = 300.0;
+		float omega = 2.0 * 3.1459 * frequency;
+		float theta = omega * volt_time;
+		float input_voltage = 1.0 *cosf(theta);
 		
 		uint16_t x = (volt_time / time_div_s) * pxl_per_div_horiz;
 		
@@ -160,6 +166,7 @@ bool oscillo_set_points(float time_div_s, float volt_div)
 		{
 		average_voltage = voltage_sum / sample_count;
 		uint16_t y = 120 - (average_voltage/volt_div) * pxl_per_div_vert;
+		
 		oscillo_points[x_prev] = y;
 		
 		sample_count = 0;
