@@ -422,11 +422,22 @@
     "reuse_designators": true,
     "subpart_first_id": 65,
     "subpart_id_separator": 0,
-    "top_level_sheets": [],
-    "used_designators": "",
+    "top_level_sheets": [
+      {
+        "filename": "KiCad_files.kicad_sch",
+        "name": "KiCad_files",
+        "uuid": "c4826558-c3fb-4ba0-bea1-fb243633bfdd"
+      }
+    ],
+    "used_designators": "U1-2,#PWR1-6,R1-2,J1",
     "variants": []
   },
-  "sheets": [],
+  "sheets": [
+    [
+      "c4826558-c3fb-4ba0-bea1-fb243633bfdd",
+      "KiCad_files"
+    ]
+  ],
   "text_variables": {},
   "tuning_profiles": {
     "meta": {
