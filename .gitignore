@@ -1,2 +1,6 @@
 /javascript_files/
 /.vscode/
+*.bak
+*.kicad_prl
+*.lck
+*-backups/
